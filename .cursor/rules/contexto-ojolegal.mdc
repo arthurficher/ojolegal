@@ -1,0 +1,38 @@
+---
+description: Contexto del proyecto OjoLegal (stack, dominio y arquitectura)
+alwaysApply: true
+---
+
+# Contexto del proyecto OjoLegal
+
+OjoLegal es una API Spring Boot para analisis de contratos legales con IA local (Ollama).
+
+## Stack
+
+- Java 21, Maven, Spring Boot 4.x
+- Spring AI (Ollama): chat (`llama3.2`) y embeddings (`nomic-embed-text`)
+- Lectura de PDFs (`spring-ai-pdf-document-reader`)
+- Lombok, validacion Bean Validation
+- Paquete base: `com.mabart.ojolegal`
+
+## Dominio
+
+- Entrada: PDFs de contratos (max. 10MB, content-type `application/pdf`)
+- Flujo actual: validar archivo → extraer texto → chunking (~800 tokens) → metadata → respuesta DTO
+- Chunking pensado para texto legal; temperatura de chat baja (0.2) para respuestas mas deterministas
+- Ollama corre en `http://localhost:11434`
+
+## Estructura esperada
+
+- `dto/` — records de request/response
+- `service/` — logica de negocio
+- `exception/` — excepciones de dominio + `GlobalExceptionHandler`
+- Controllers REST cuando existan: capa delgada, sin logica de negocio
+
+## Convenciones
+
+- Preferir records para DTOs inmutables
+- Excepciones tipadas (`InvalidFileException`, `DocumentProcessingException`)
+- Logs con SLF4J (`@Slf4j`); no imprimir con `System.out`
+- No hardcodear secretos; configuracion en `application.properties` / perfiles
+- Antes de cambiar el flujo de IA/PDF, revisar servicios y propiedades existentes

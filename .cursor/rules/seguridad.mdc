@@ -1,0 +1,48 @@
+---
+description: Buenas practicas de seguridad para la API (uploads, datos legales, IA)
+alwaysApply: true
+---
+
+# Seguridad (OjoLegal)
+
+API que procesa contratos: trata el contenido como **dato sensible**.
+
+## Uploads PDF
+
+- Validar vacio, tamano maximo y content-type; no confiar solo en la extension ni en `Content-Type` del cliente.
+- Preferir comprobacion de firma magica PDF (`%PDF-`) ademas del content-type.
+- Sanitizar `originalFilename` (sin rutas `../`, null bytes ni caracteres de control) antes de logs, metadata o persistencia.
+- No guardar el PDF en disco salvo necesidad; si se escribe, usar nombres generados (UUID), nunca el nombre del cliente como path.
+
+## Datos y logs
+
+- No loguear texto completo del contrato, chunks, prompts ni embeddings.
+- En logs: `documentId`, nombre sanitizado, tamano, conteos; no PII ni clausulas.
+- Respuestas de error al cliente: mensaje generico; detalle solo en logs del servidor (`GlobalExceptionHandler`).
+- No devolver stack traces ni rutas internas en HTTP.
+
+## Configuracion y secretos
+
+- Sin secretos, API keys ni URLs con credenciales en codigo ni commits.
+- Config en `application.properties` / perfiles; secretos por variables de entorno o vault cuando existan.
+- No subir `.env`, keystores ni dumps de vector store con texto legal.
+
+## API REST (cuando existan controllers)
+
+- Bean Validation en DTOs (`@NotNull`, `@Size`, etc.).
+- Limitar rate/tamano en multipart (ya hay tope 10MB); mantener alineado codigo y `spring.servlet.multipart.*`.
+- CORS explicito (origenes permitidos); evitar `*` en produccion con credenciales.
+- Autenticacion/autorizacion antes de exponer upload o consulta RAG fuera de local.
+- No confiar en IDs de documento del cliente sin comprobar pertenencia/existencia.
+
+## IA / RAG / prompts
+
+- El texto del PDF es no confiable: puede intentar prompt injection. Separar instrucciones del sistema del contexto del documento.
+- No ejecutar herramientas ni comandos basados en texto extraido del PDF.
+- Temperatura baja y prompts acotados; no enviar al LLM datos de otros documentos/usuarios.
+- Ollama en local (`localhost`); no exponer el puerto 11434 a redes no confiables.
+
+## Dependencias y superficie
+
+- Evitar deserializar tipos abiertos o XML/PDF con features peligrosas innecesarias.
+- Al anadir dependencias, preferir starters oficiales Spring y versiones del BOM del proyecto.

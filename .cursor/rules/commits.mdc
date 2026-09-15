@@ -1,0 +1,22 @@
+---
+description: Estilo de mensajes de commit en espanol
+alwaysApply: true
+---
+
+# Commits
+
+- Mensajes de commit en **espanol**, sin emoticones.
+- Formato preferido: tipo + resumen corto en imperativo.
+
+```
+feat: anadir endpoint de carga de documentos PDF
+fix: validar content-type antes de leer el PDF
+refactor: extraer chunking a servicio dedicado
+test: cubrir rechazo de archivos no PDF
+docs: actualizar requisitos de Ollama en HELP.md
+```
+
+- El resumen explica el **por que** o el efecto, no un listado de archivos.
+- Una idea por commit cuando sea posible; no mezclar refactor grande con feature sin necesidad.
+- Solo crear commits cuando el usuario lo pida explicitamente.
+- No incluir secretos, `.env` ni credenciales en el commit.

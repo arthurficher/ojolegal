@@ -1,0 +1,13 @@
+---
+description: Idioma y tono de respuestas de la IA en este proyecto
+alwaysApply: true
+---
+
+# Comunicacion
+
+- Responde siempre en **espanol** (mensajes al usuario, explicaciones, resúmenes y planes).
+- El codigo (nombres de clases, metodos, variables, paquetes) permanece en **ingles**, como el resto del proyecto.
+- Comentarios, Javadoc y mensajes de log: en **espanol**, claros y profesionales.
+- **No uses emoticones ni emojis** en respuestas, comentarios de codigo, commits, ni documentacion.
+- Se directo y conciso. Evita relleno y frases genericas.
+- Si citas errores o logs del sistema, puedes dejar el texto original; explica el significado en espanol.

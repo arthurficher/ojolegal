@@ -1,0 +1,35 @@
+---
+description: Principios SOLID y buenas practicas para codigo Java del proyecto
+globs: "**/*.java"
+alwaysApply: false
+---
+
+# SOLID y buenas practicas (Java)
+
+## SOLID
+
+- **S** — Una clase/metodo, una responsabilidad. Extrae validacion, IO, chunking o embedding a componentes claros.
+- **O** — Extiende con nuevas implementaciones/estrategias; evita modificar codigo estable solo para un caso nuevo.
+- **L** — Subtipos deben poder usarse donde se espera el tipo base, sin romper contratos.
+- **I** — Interfaces pequenas y especificas; no fuerces a implementar metodos irrelevantes.
+- **D** — Depende de abstracciones (interfaces/constructores). Usa inyeccion de Spring; evita `new` de colaboraciones de negocio.
+
+## Practicas del proyecto
+
+- Controllers: solo HTTP (validar entrada, mapear DTO, invocar servicio).
+- Services: logica de negocio; sin detalles de servlet/HTTP.
+- Preferir metodos cortos y nombres que describan la intencion.
+- Fallos esperados → excepciones de dominio; manejo central en `GlobalExceptionHandler`.
+- No dejes `catch` vacios ni tragues errores sin log + relanzar/mapear.
+- Comentarios solo cuando aporten contexto (por que), no para narrar el codigo.
+- Sin emoticones en comentarios ni Javadoc.
+
+## Ejemplo
+
+```java
+// MAL: servicio que valida HTTP, parsea PDF y habla con Ollama en un solo metodo gigante
+
+// BIEN: DocumentValidator + PdfTextExtractor + ChunkingService + DocumentProcessingService orquestando
+```
+
+Al anadir features (embeddings, RAG, chat sobre contrato), separa responsabilidades en lugar de inflar un unico servicio.
