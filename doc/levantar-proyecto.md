@@ -1,8 +1,8 @@
 # OjoLegal — Levantar entorno (cheatsheet)
 
-Guia rapida para recordar como tener Ollama activo y arrancar el proyecto en Windows (PowerShell).
+Guia rapida para Ollama, backend Spring Boot y frontend Angular en Windows (PowerShell).
 
-Estado actual: fase temprana (procesamiento de PDF + chunking; sin endpoint REST expuesto aun).
+Estado actual: API REST completa + MVP Angular (upload PDF + consulta RAG).
 
 ---
 
@@ -10,7 +10,7 @@ Estado actual: fase temprana (procesamiento de PDF + chunking; sin endpoint REST
 
 La app espera Ollama en `http://localhost:11434`.
 
-Modelos configurados en `application.properties`:
+Modelos en `application.properties`:
 - Chat: `llama3.2`
 - Embeddings: `nomic-embed-text`
 
@@ -26,109 +26,116 @@ ollama pull llama3.2
 ollama pull nomic-embed-text
 ```
 
-### Tener Ollama activo en la notebook
+### Comprobar que esta activo
 
-En Windows, Ollama suele correr como app en segundo plano tras instalarlo.
+En Windows, Ollama suele correr en segundo plano. No hace falta `ollama serve` si ya responde:
 
 ```powershell
-# Arrancar el servidor (si no esta activo)
-ollama serve
-
-# Ver modelos instalados
+curl.exe http://localhost:11434/api/tags
 ollama list
-
-# Probar que responde
-ollama run llama3.2 "hola"
-
-# Comprobar API HTTP
-curl http://localhost:11434/api/tags
+ollama ps
 ```
 
-Si `curl` falla o no hay respuesta: abre la app **Ollama** desde el menu de inicio, o vuelve a ejecutar `ollama serve` en una terminal aparte y dejala abierta.
-
-### Comandos utiles de Ollama
+Si `ollama serve` dice que el puerto `11434` ya esta en uso, **Ollama ya esta activo**.
 
 ```powershell
-ollama list                 # modelos locales
-ollama ps                   # modelos cargados en memoria
-ollama stop llama3.2        # liberar RAM de un modelo
-ollama pull <modelo>        # descargar/actualizar
-ollama rm <modelo>          # borrar modelo
+ollama stop llama3.2        # liberar RAM
+ollama stop nomic-embed-text
 ```
-
-Alternativas de chat (si cambias hardware o quieres probar):
-- `llama3.2:1b` — mas ligero
-- `phi3` — buen balance en portatiles
-- `mistral` — mas capacidad, mas RAM
-
-Si cambias de modelo, actualiza `spring.ai.ollama.chat.model` en `src/main/resources/application.properties`.
 
 ---
 
-## 2. Requisitos del proyecto
+## 2. Requisitos
 
 - Java 21
-- Maven (o usar el wrapper `mvnw.cmd` del repo)
-- Ollama en marcha con los modelos de arriba
-
-Comprobar Java:
+- Maven wrapper (`mvnw.cmd`) o Maven
+- Node.js LTS + npm (frontend)
+- Ollama con los modelos de arriba
 
 ```powershell
 java -version
+node -v
+npm -v
 ```
 
 ---
 
-## 3. Compilar y levantar OjoLegal
+## 3. Backend (Spring Boot)
 
-Desde la raiz del repo (`c:\projects\ojolegal`):
+Desde `c:\projects\ojolegal`:
 
 ```powershell
-# Con wrapper (recomendado; no hace falta Maven global)
 .\mvnw.cmd clean install
 .\mvnw.cmd spring-boot:run
-
-# O con Maven instalado
-mvn clean install
-mvn spring-boot:run
 ```
 
-App por defecto: `http://localhost:8080`
+API: `http://localhost:8080`  
+Info: `GET http://localhost:8080/`
 
-Solo tests:
+---
+
+## 4. Frontend (Angular)
+
+En otra terminal:
 
 ```powershell
-.\mvnw.cmd test
+cd c:\projects\ojolegal\frontend
+npm install
+npm start
 ```
 
+UI: `http://localhost:4200`  
+API base: `http://localhost:8080/api/v1` (ver `src/environments/environment.ts`)
+
+CORS del backend ya permite `http://localhost:4200`.
+
+### Checklist de prueba manual
+
+1. Ollama responde en `:11434`
+2. Backend en `:8080`
+3. Front en `:4200`
+4. Subir un PDF (max 10MB) → ver `documentId` y chunks
+5. Preguntar por una clausula → esperar (puede tardar 1–2 min en CPU)
+6. Ver respuesta + fuentes
+
+Si reinicias el backend, vuelve a subir el PDF (indice en memoria).
+
 ---
 
-## 4. Orden tipico al sentarte a trabajar
+## 5. Orden tipico al sentarte a trabajar
 
-1. Abrir Ollama / `ollama serve`
-2. Verificar: `curl http://localhost:11434/api/tags`
-3. Confirmar modelos: `ollama list` (deben aparecer `llama3.2` y `nomic-embed-text`)
-4. Levantar la app: `.\mvnw.cmd spring-boot:run`
+1. Verificar Ollama: `curl.exe http://localhost:11434/api/tags`
+2. Backend: `.\mvnw.cmd spring-boot:run`
+3. Frontend: `cd frontend; npm start`
+4. Abrir `http://localhost:4200`
 
 ---
 
-## 5. Problemas frecuentes
+## 6. Problemas frecuentes
 
 | Sintoma | Que revisar |
 |--------|-------------|
-| Conexion rechazada a `:11434` | Ollama no esta corriendo |
+| Conexion rechazada a `:11434` | Abrir app Ollama |
 | Modelo no encontrado | `ollama pull llama3.2` / `nomic-embed-text` |
-| Puerto 8080 ocupado | Cerrar la otra app o cambiar `server.port` |
-| Fallo de Java | Usar JDK 21 (`java -version`) |
-| Poca RAM en notebook | Usar `llama3.2:1b` o parar modelos con `ollama stop` |
+| Timeout en consulta | Normal en CPU; el front espera hasta 300s |
+| CORS en el navegador | Backend en `:8080` y origen `:4200` |
+| Puerto 8080/4200 ocupado | Cerrar el proceso previo |
+| “No hay documento en sesion” | Subir PDF otra vez tras reiniciar backend |
+| `node` no reconocido | Instalar Node LTS y abrir terminal nueva |
 
 ---
 
 ## Referencia de config
 
-Archivo: `src/main/resources/application.properties`
+Backend: `src/main/resources/application.properties`
 
 - `spring.ai.ollama.base-url=http://localhost:11434`
 - `spring.ai.ollama.chat.model=llama3.2`
 - `spring.ai.ollama.embedding.model=nomic-embed-text`
+- `ojolegal.cors.allowed-origins=http://localhost:4200`
 - Upload PDF max: `10MB`
+
+Frontend: `frontend/src/environments/environment.ts`
+
+- `apiBaseUrl=http://localhost:8080/api/v1`
+- `queryTimeoutMs=300000`

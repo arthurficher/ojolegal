@@ -1,0 +1,60 @@
+---
+description: Convenciones Angular y buenas practicas del frontend OjoLegal
+globs: frontend/**/*.{ts,html,scss}
+alwaysApply: false
+---
+
+# Frontend Angular (OjoLegal)
+
+SPA en `frontend/` que consume la API local (`http://localhost:8080/api/v1`).
+
+## Stack y estructura
+
+- Angular standalone components + TypeScript strict
+- `HttpClient` via `provideHttpClient()` en `app.config.ts`
+- Capas:
+  - `core/models` — interfaces espejo de DTOs Java
+  - `core/services` — HTTP y estado de sesion (`SessionService` con signals)
+  - `features/*` — UI por caso de uso (upload, query)
+- Config: `src/environments/environment.ts` (`apiBaseUrl`, `queryTimeoutMs`)
+
+## Convenciones de codigo
+
+- Nombres de clases, metodos, variables y archivos en **ingles**
+- Comentarios y textos de UI orientados al usuario en **espanol**
+- Preferir `inject()` e inyeccion tipada; componentes standalone
+- Estado reactivo con **signals** cuando sea estado de UI/sesion
+- Componentes delgados: validacion de formulario y orquestacion; HTTP solo en servicios
+- No meter logica de negocio del contrato en el front (el RAG vive en el backend)
+- Sin emoticones en codigo, templates ni estilos
+
+## API y errores
+
+- Base URL desde `environment.apiBaseUrl`; no hardcodear host en componentes
+- Upload: `FormData` con campo `file` → `POST /documents/upload`
+- Query: JSON `{ question, documentId }` → `POST /queries`
+- Errores: usar `extractApiErrorMessage` / cuerpo `{ message, status }` del backend
+- Timeout de consulta RAG alto (`queryTimeoutMs`); avisar en UI que Ollama puede tardar
+- Validar PDF en cliente (tipo/tamano) **ademas** de la validacion del servidor
+
+## Seguridad y datos legales
+
+- No loguear ni mostrar el texto completo del contrato en consola
+- No persistir el PDF ni el contenido legal en `localStorage`/`sessionStorage` en esta fase
+- `documentId` es identificador de sesion de indexacion en memoria; si el backend reinicia, hay que volver a subir
+- No anadir secretos ni API keys en el front
+
+## Estilos
+
+- SCSS por componente + tokens en `styles.scss` (`--color-*`, `--font-*`)
+- Look B2B legal sobrio; evitar temas “AI purple” genericos
+- Marca **OjoLegal** como senal visual principal de la vista de trabajo
+
+## Ejemplo
+
+```typescript
+// MAL: componente que arma FormData, llama HttpClient y parsea errores a mano
+// BIEN: DocumentUploadComponent → DocumentApiService.upload() → SessionService.setFromUpload()
+```
+
+Al anadir pantallas, mantén `features/` por flujo y reutiliza `core/services` en lugar de duplicar llamadas HTTP.

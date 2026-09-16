@@ -1,0 +1,87 @@
+<section class="panel" aria-labelledby="query-title">
+  <header class="panel__header">
+    <p class="panel__eyebrow">Paso 2</p>
+    <h2 id="query-title">Consultar clausulas</h2>
+    <p class="panel__lead">
+      Pregunta en lenguaje natural. La respuesta usa solo el contexto del documento indexado.
+      La primera consulta puede tardar 1–2 minutos con Ollama en CPU.
+    </p>
+  </header>
+
+  @if (!session.documentId()) {
+    <p class="alert alert--info">
+      Aun no hay documento en esta sesion. Completa el paso 1 para habilitar las consultas.
+    </p>
+  } @else {
+    <p class="session-hint">
+      Consultando:
+      <strong>{{ session.fileName() }}</strong>
+      <span class="mono">({{ session.documentId() }})</span>
+    </p>
+  }
+
+  <label class="field">
+    <span>Pregunta</span>
+    <textarea
+      rows="4"
+      [(ngModel)]="question"
+      [maxLength]="maxLength"
+      [disabled]="asking() || !session.documentId()"
+      placeholder="Ej. Existen clausulas de rescision anticipada o penalizaciones?"
+    ></textarea>
+    <span class="field__meta">{{ question.length }} / {{ maxLength }}</span>
+  </label>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="btn btn--primary"
+      (click)="ask()"
+      [disabled]="asking() || !session.documentId() || !question.trim()"
+    >
+      @if (asking()) {
+        Analizando con el LLM local…
+      } @else {
+        Preguntar
+      }
+    </button>
+  </div>
+
+  @if (asking()) {
+    <div class="loading" role="status" aria-live="polite">
+      <div class="loading__bar" aria-hidden="true"></div>
+      <p>
+        Buscando fragmentos relevantes y generando respuesta. No cierres esta pestana;
+        Ollama puede tardar en modelos locales.
+      </p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (response(); as result) {
+    <article class="answer" aria-live="polite">
+      <header>
+        <h3>Respuesta</h3>
+        <p class="answer__meta">
+          {{ result.retrievedChunkCount }} fragmento(s) ·
+          {{ result.answeredAt | date: 'short' }}
+        </p>
+      </header>
+      <p class="answer__body">{{ result.answer }}</p>
+
+      @if (result.sourcePreviews.length) {
+        <div class="sources">
+          <h4>Fuentes recuperadas</h4>
+          <ul>
+            @for (source of result.sourcePreviews; track $index) {
+              <li>{{ source }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </article>
+  }
+</section>

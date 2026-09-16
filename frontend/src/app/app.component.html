@@ -1,0 +1,28 @@
+<div class="shell">
+  <header class="hero">
+    <div class="hero__atmosphere" aria-hidden="true"></div>
+    <div class="hero__content">
+      <p class="hero__brand">OjoLegal</p>
+      <h1>Analiza clausulas con IA local</h1>
+      <p class="hero__lead">
+        Sube un contrato PDF y pregunta por clausulas. Todo el procesamiento corre en tu maquina
+        (Spring Boot + Ollama).
+      </p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <p class="banner" role="note">
+      El indice vectorial es en memoria: si reinicias el backend, vuelve a subir el PDF.
+    </p>
+
+    <div class="workspace__grid">
+      <app-document-upload />
+      <app-contract-query />
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>OjoLegal · API local <code>localhost:8080</code></span>
+  </footer>
+</div>

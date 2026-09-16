@@ -1,0 +1,91 @@
+<section class="panel" aria-labelledby="upload-title">
+  <header class="panel__header">
+    <p class="panel__eyebrow">Paso 1</p>
+    <h2 id="upload-title">Cargar contrato</h2>
+    <p class="panel__lead">
+      Sube un PDF (max. 10MB). Se fragmentara e indexara en memoria para consultas RAG.
+    </p>
+  </header>
+
+  <div
+    class="dropzone"
+    [class.dropzone--active]="dragOver()"
+    [class.dropzone--disabled]="uploading()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <input
+      id="pdf-input"
+      type="file"
+      accept="application/pdf,.pdf"
+      [disabled]="uploading()"
+      (change)="onFileInput($event)"
+    />
+    <label for="pdf-input" class="dropzone__label">
+      <span class="dropzone__title">Arrastra un PDF o haz clic para elegir</span>
+      <span class="dropzone__hint">application/pdf · hasta 10MB</span>
+    </label>
+  </div>
+
+  @if (selectedFile(); as file) {
+    <div class="file-chip">
+      <div>
+        <strong>{{ file.name }}</strong>
+        <span>{{ (file.size / 1024 / 1024) | number: '1.2-2' }} MB</span>
+      </div>
+      <button type="button" class="btn btn--ghost" (click)="clearSelection()" [disabled]="uploading()">
+        Quitar
+      </button>
+    </div>
+  }
+
+  <div class="actions">
+    <button
+      type="button"
+      class="btn btn--primary"
+      (click)="upload()"
+      [disabled]="!selectedFile() || uploading()"
+    >
+      @if (uploading()) {
+        Indexando…
+      } @else {
+        Subir e indexar
+      }
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (session.documentId(); as docId) {
+    <div class="result" aria-live="polite">
+      <p class="result__status">Documento indexado</p>
+      <dl class="meta">
+        <div>
+          <dt>Archivo</dt>
+          <dd>{{ session.fileName() }}</dd>
+        </div>
+        <div>
+          <dt>Document ID</dt>
+          <dd class="mono">{{ docId }}</dd>
+        </div>
+        <div>
+          <dt>Chunks</dt>
+          <dd>{{ session.totalChunks() }}</dd>
+        </div>
+      </dl>
+      @if (session.chunkPreviews().length) {
+        <div class="previews">
+          <p class="previews__label">Vista previa de fragmentos</p>
+          <ul>
+            @for (preview of session.chunkPreviews(); track $index) {
+              <li>{{ preview }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  }
+</section>
