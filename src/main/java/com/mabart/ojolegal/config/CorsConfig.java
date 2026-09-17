@@ -11,8 +11,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
 /**
- * CORS explicito para el frontend Angular en desarrollo local.
- * No usa comodin; origenes configurables por propiedad.
+ * CORS explicito para el frontend Angular.
+ * Origenes exactos y/o patrones configurables por propiedad (perfil local vs lan).
  */
 @Configuration
 public class CorsConfig {
@@ -20,15 +20,21 @@ public class CorsConfig {
     @Value("${ojolegal.cors.allowed-origins:http://localhost:4200}")
     private String allowedOrigins;
 
+    @Value("${ojolegal.cors.allowed-origin-patterns:}")
+    private String allowedOriginPatterns;
+
     @Bean
     public CorsFilter corsFilter() {
-        List<String> origins = Arrays.stream(allowedOrigins.split(","))
-                .map(String::trim)
-                .filter(origin -> !origin.isEmpty())
-                .toList();
+        List<String> origins = splitCsv(allowedOrigins);
+        List<String> patterns = splitCsv(allowedOriginPatterns);
 
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(origins);
+        if (!origins.isEmpty()) {
+            config.setAllowedOrigins(origins);
+        }
+        if (!patterns.isEmpty()) {
+            config.setAllowedOriginPatterns(patterns);
+        }
         config.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
         config.setAllowedHeaders(List.of("Content-Type", "Authorization"));
         config.setAllowCredentials(true);
@@ -37,5 +43,15 @@ public class CorsConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return new CorsFilter(source);
+    }
+
+    private static List<String> splitCsv(String value) {
+        if (value == null || value.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(part -> !part.isEmpty())
+                .toList();
     }
 }

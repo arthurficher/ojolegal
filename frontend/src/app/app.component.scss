@@ -141,6 +141,16 @@
 }
 
 @media (min-width: 900px) {
+  .hero__content {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .hero__lead {
+    max-width: 36rem;
+  }
+
   .workspace__grid {
     grid-template-columns: 1fr 1fr;
     align-items: start;

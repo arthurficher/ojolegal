@@ -29,7 +29,8 @@ frontend/
 │   │   ├── app.component.* # shell: hero + workspace + footer
 │   │   └── app.config.ts   # provideHttpClient y providers
 │   ├── environments/
-│   │   └── environment.ts  # apiBaseUrl, queryTimeoutMs
+│   │   ├── environment.ts      # local: apiBaseUrl localhost
+│   │   └── environment.lan.ts  # lan: apiBaseUrl por hostname
 │   ├── index.html
 │   ├── main.ts
 │   └── styles.scss         # tokens globales (--color-*, --font-*)
@@ -53,7 +54,9 @@ Si reinicias el backend, el indice vectorial (en memoria) se pierde: hay que vol
 
 ## Arranque
 
-Tres procesos (Ollama + API + SPA). Detalle completo en [`../doc/levantar-proyecto.md`](../doc/levantar-proyecto.md).
+Tres procesos (Ollama + API + SPA). Detalle completo (local vs lan) en [`../doc/levantar-proyecto.md`](../doc/levantar-proyecto.md).
+
+### Modo local (por defecto)
 
 ```powershell
 # Terminal 1 — comprobar Ollama
@@ -69,15 +72,29 @@ npm install
 npm start
 ```
 
-Abrir [http://localhost:4200](http://localhost:4200).
+Abrir [http://localhost:4200](http://localhost:4200).  
+API base: `http://localhost:8080/api/v1` (`environment.ts`).
 
-La API base configurada es `http://localhost:8080/api/v1` (`src/environments/environment.ts`).
+### Modo lan (WiFi de casa)
+
+```powershell
+# Backend con perfil lan
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=lan"
+
+# Frontend escuchando en la red
+cd c:\projects\ojolegal\frontend
+npm run start:lan
+```
+
+Desde otro dispositivo: `http://<IP-notebook>:4200` (`ipconfig` en la notebook).  
+La API usa el hostname de la pagina (`environment.lan.ts`). Sin auth: solo red de confianza.
 
 ## Scripts npm
 
 | Comando | Que hace |
 |---------|----------|
-| `npm start` | `ng serve` en `:4200` con recarga en caliente |
+| `npm start` / `npm run start:local` | `ng serve` en `:4200` (solo localhost) |
+| `npm run start:lan` | `ng serve` con config lan en `0.0.0.0:4200` |
 | `npm run build` | Build de produccion en `dist/` |
 | `npm run watch` | Build de desarrollo en modo watch |
 | `npm test` | Unit tests (Karma/Jasmine) |
