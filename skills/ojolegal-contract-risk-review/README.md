@@ -30,6 +30,8 @@ if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path "$src\*" -DestinationPath $zip
 ```
 
+Agensi espera rutas portables en el ZIP. Si las entradas muestran separadores `\`, volvé a empaquetar asegurando que `SKILL.md` quede en la raíz del ZIP y que las rutas anidadas usen `/` cuando sea posible.
+
 Subí el ZIP en Creator Dashboard → Submit a Skill. Listing sugerido: free al inicio.
 
 ## Listing (borrador)

@@ -8,7 +8,7 @@ Contrato ficticio de referencia: “Acuerdo de servicios de software entre ACME 
 
 ## 1. Disclaimer
 
-Este informe es una ayuda de revisión comercial basada en el texto suministrado. **No constituye asesoría legal**… (aplicar texto completo de la plantilla en corridas reales).
+Este informe es una ayuda de revisión comercial basada en el texto suministrado. **No constituye asesoría legal**, dictamen ni opinión sobre la validez o eficacia de cláusulas bajo el derecho de ningún país. No reemplaza la revisión por un profesional habilitado. Puede haber omisiones; la ausencia de un flag no implica que no existan riesgos.
 
 Metadatos de la revisión:
 - Archivo / origen: `ejemplo-sintetico.md` (ficticio)
@@ -50,6 +50,34 @@ Acuerdo de servicios SaaS entre prestador y cliente. Los puntos más sensibles e
 - **Hallazgo:** Límite de responsabilidad aplica solo a obligaciones del prestador y se cifra en 1 mes de honorarios.
 - **Ancla:** `Cláusula 12.1`
 - **Por qué importa (comercial):** Desequilibrio del riesgo económico.
+- **Confianza:** alta
+
+### Flag 3 — `YELLOW` — `objeto_alcance`
+
+- **Hallazgo:** El alcance de los servicios se define por remisión a un SOW que no integra el texto.
+- **Ancla:** `Cláusula 2.1` — "el alcance de los servicios será el descrito en el Statement of Work (SOW) que las partes suscriban por separado…"
+- **Por qué importa (comercial):** Sin el anexo no queda acotado qué está incluido en el precio.
+- **Confianza:** media
+
+### Flag 4 — `YELLOW` — `indemnidad`
+
+- **Hallazgo:** El cliente asume una indemnidad amplia frente a reclamos de terceros, sin correlato recíproco claro.
+- **Ancla:** `Cláusula 13.1` — "el Cliente mantendrá indemne al Prestador frente a reclamos de terceros derivados del uso de la plataforma…"
+- **Por qué importa (comercial):** Traslada al cliente riesgos que el texto no equilibra.
+- **Confianza:** media
+
+### Flag 5 — `YELLOW` — `propiedad_intelectual`
+
+- **Hallazgo:** Configuraciones, desarrollos y entregables quedan en titularidad exclusiva del prestador.
+- **Ancla:** `Cláusula 8.3` — "todo desarrollo, configuración y entregable será de propiedad exclusiva del Prestador…"
+- **Por qué importa (comercial):** El cliente no retiene la IP de lo que paga a medida.
+- **Confianza:** alta
+
+### Flag 6 — `YELLOW` — `terminacion`
+
+- **Hallazgo:** La terminación por conveniencia está prevista solo a favor del prestador.
+- **Ancla:** `Cláusula 10.4` — "el Prestador podrá terminar este acuerdo por conveniencia mediante aviso escrito con treinta (30) días de anticipación…"
+- **Por qué importa (comercial):** El cliente no tiene una salida simétrica antes del vencimiento.
 - **Confianza:** alta
 
 ## 5. Redlines sugeridos
